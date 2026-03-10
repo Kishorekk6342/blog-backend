@@ -1,6 +1,7 @@
 ﻿using Blog.Backend.Data;
 using Blog.Backend.DTOs;
 using Blog.Backend.Models;
+using Blog.Backend.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -16,15 +17,18 @@ namespace Blog.Backend.Controllers
     {
         private readonly BlogDbContext _context;
         private readonly ILogger<PostController> _logger;
+        private readonly AiService _aiService;
 
         public PostController(
-     BlogDbContext context,
-     ILogger<PostController> logger,
-     Supabase.Client supabase)
+    BlogDbContext context,
+    ILogger<PostController> logger,
+    Supabase.Client supabase,
+    AiService aiService)
         {
             _context = context;
             _logger = logger;
-            _supabase = supabase; // 🔥 THIS LINE IS IMPORTANT
+            _supabase = supabase;
+            _aiService = aiService;
         }
 
         // POST: api/Post - Create new post
@@ -418,6 +422,20 @@ namespace Blog.Backend.Controllers
                 return StatusCode(500, new { error = "Server error", details = ex.Message });
             }
         }
+
+        [HttpPost("generate-content")]
+        [Authorize]
+        public async Task<IActionResult> GenerateContent([FromBody] string title)
+        {
+            if (string.IsNullOrWhiteSpace(title))
+                return BadRequest("Title required");
+
+            var content = await _aiService.GeneratePost(title);
+
+            return Ok(new { content });
+        }
+
+
 
         [HttpPost("upload-image")]
         [Authorize]
