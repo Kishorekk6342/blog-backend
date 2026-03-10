@@ -84,7 +84,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
 builder.Services.AddAuthorization();
 builder.Services.AddScoped<JwtService>();
-
+builder.Services.AddHttpClient<AiService>();
 // CORS
 builder.Services.AddCors(options =>
 {
